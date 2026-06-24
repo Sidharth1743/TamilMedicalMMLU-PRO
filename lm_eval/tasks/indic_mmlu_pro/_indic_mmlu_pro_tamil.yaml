@@ -1,0 +1,21 @@
+group: indic_mmlu_pro_tamil
+task:
+  - indic_mmlu_pro_tamil_biology
+  - indic_mmlu_pro_tamil_business
+  - indic_mmlu_pro_tamil_chemistry
+  - indic_mmlu_pro_tamil_computer_science
+  - indic_mmlu_pro_tamil_economics
+  - indic_mmlu_pro_tamil_engineering
+  - indic_mmlu_pro_tamil_health
+  - indic_mmlu_pro_tamil_history
+  - indic_mmlu_pro_tamil_law
+  - indic_mmlu_pro_tamil_math
+  - indic_mmlu_pro_tamil_other
+  - indic_mmlu_pro_tamil_philosophy
+  - indic_mmlu_pro_tamil_physics
+  - indic_mmlu_pro_tamil_psychology
+aggregate_metric_list:
+  - metric: acc
+    weight_by_size: true
+metadata:
+  version: 2.0

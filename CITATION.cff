@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: IndiaMMLU-PRO Runner
+message: If you use this runner, please cite this repository and the original IndicMMLU-Pro dataset.
+type: software
+authors:
+  - name: IndiaMMLU-PRO runner contributors
+year: 2026
+license: MIT
+repository-code: https://github.com/OWNER/IndiaMMLU-PRO
+abstract: Standalone uv-managed lm-eval runner for IndicMMLU-Pro Tamil with vLLM/OpenAI-compatible serving.
