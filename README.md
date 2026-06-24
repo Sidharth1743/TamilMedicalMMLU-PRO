@@ -91,6 +91,25 @@ Known-good versions (from local testing on an RTX 3090):
 | vLLM | `0.20.0` |
 | lm-eval | `0.4.4` |
 
+## Choose Your Model
+
+This runner is model-agnostic. You select the model once via environment
+variables, and both scripts pick them up — no need to edit any files. Set these
+in **each terminal** you use:
+
+```bash
+export MODEL_ID=your-org/your-model      # HF model id or local path (for serving)
+export SERVED_MODEL_NAME=my-model        # the name vLLM will expose
+export MODEL_NAME=my-model               # must match SERVED_MODEL_NAME (for lm-eval)
+export TOKENIZER=your-org/your-model     # tokenizer used by lm-eval
+```
+
+> Example (Gemma): `MODEL_ID=google/gemma-4-E2B`, `SERVED_MODEL_NAME=gemma-4-e2b`,
+> `MODEL_NAME=gemma-4-e2b`, `TOKENIZER=google/gemma-4-E2B`.
+
+If you skip this, the scripts fall back to their built-in example defaults
+(`gemma-4-e2b`).
+
 ## Quick Start
 
 ```bash
@@ -102,10 +121,16 @@ uv sync --extra vllm
 # 2. Authenticate with Hugging Face (if required)
 export HF_TOKEN=your_huggingface_token_here
 
-# 3. Terminal A — serve the model
+# 3. Point the runner at your model (see "Choose Your Model")
+export MODEL_ID=your-org/your-model
+export SERVED_MODEL_NAME=my-model
+export MODEL_NAME=my-model
+export TOKENIZER=your-org/your-model
+
+# 4. Terminal A — serve the model
 ./scripts/serve_vllm.sh
 
-# 4. Terminal B — run the medical (health) evaluation
+# 5. Terminal B — run the medical (health) evaluation (re-export the vars here too)
 ./scripts/run_health.sh
 ```
 
@@ -129,25 +154,28 @@ export HF_TOKEN=your_huggingface_token_here
 
 ## 2. Start the Model Server
 
-`serve_vllm.sh` launches vLLM on `127.0.0.1:8001`. Set `MODEL_ID` to a Hugging
-Face model id or a local path; `SERVED_MODEL_NAME` is the name lm-eval will use.
+`serve_vllm.sh` launches vLLM on `127.0.0.1:8001` using the `MODEL_ID` and
+`SERVED_MODEL_NAME` you exported above.
 
 ```bash
 ./scripts/serve_vllm.sh
 ```
 
-Serve a different model:
+Or set the model inline for a one-off run:
 
 ```bash
-MODEL_ID=google/gemma-4-E2B SERVED_MODEL_NAME=gemma-4-e2b ./scripts/serve_vllm.sh
+MODEL_ID=your-org/your-model SERVED_MODEL_NAME=my-model ./scripts/serve_vllm.sh
 ```
+
+> Example (Gemma):
+> `MODEL_ID=google/gemma-4-E2B SERVED_MODEL_NAME=gemma-4-e2b ./scripts/serve_vllm.sh`
 
 <details>
 <summary>Equivalent explicit command</summary>
 
 ```bash
-uv run --extra vllm vllm serve <MODEL_ID> \
-  --served-model-name gemma-4-e2b \
+uv run --extra vllm vllm serve "$MODEL_ID" \
+  --served-model-name "$SERVED_MODEL_NAME" \
   --host 127.0.0.1 \
   --port 8001 \
   --trust-remote-code \
@@ -175,12 +203,12 @@ Or call it directly:
 ```bash
 curl http://127.0.0.1:8001/v1/completions \
   -H "Content-Type: application/json" \
-  -d '{
-    "model": "gemma-4-e2b",
-    "prompt": "The capital of India is",
-    "max_tokens": 8,
-    "temperature": 0
-  }'
+  -d "{
+    \"model\": \"$MODEL_NAME\",
+    \"prompt\": \"The capital of India is\",
+    \"max_tokens\": 8,
+    \"temperature\": 0
+  }"
 ```
 
 ## 4. Run the Evaluation
@@ -204,11 +232,11 @@ Run the full Tamil group (all 14 subjects):
 uv run lm_eval \
   --include_path ./lm_eval/tasks \
   --model local-completions \
-  --model_args model=gemma-4-e2b,base_url=http://127.0.0.1:8001/v1/completions,tokenizer=google/gemma-4-E2B,tokenizer_backend=huggingface,tokenized_requests=False,num_concurrent=32,max_length=8192,max_retries=5 \
+  --model_args "model=$MODEL_NAME,base_url=http://127.0.0.1:8001/v1/completions,tokenizer=$TOKENIZER,tokenizer_backend=huggingface,tokenized_requests=False,num_concurrent=32,max_length=8192,max_retries=5" \
   --tasks indic_mmlu_pro_tamil_health \
   --batch_size 8 \
   --log_samples \
-  --output_path results/gemma4_e2b_vllm
+  --output_path "results/$MODEL_NAME"
 ```
 
 Swap `--tasks indic_mmlu_pro_tamil` to run the full group.
